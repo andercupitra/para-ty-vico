@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 Una pregunta especial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            min-height: 100svh; /* Para móviles con barra de navegación */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            overflow: hidden;
+            position: relative;
+            padding: 10px;
+        }
+
+        /* Corazones flotantes de fondo */
+        .heart-bg {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.1;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(10deg); }
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            min-height: 400px;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2em;
+            color: #d63384;
+            margin-bottom: 40px;
+            animation: pulse 2s ease-in-out infinite;
+            line-height: 1.3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            position: relative;
+            min-height: 70px;
+        }
+
+        button {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 1.2em;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #btnYes {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #btnYes:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        #btnYes:active {
+            transform: translateY(-1px);
+        }
+
+        #btnNo {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #d63384;
+            position: absolute;
+            transition: none;
+        }
+
+        .message {
+            display: none;
+            margin-top: 30px;
+            font-size: 1.5em;
+            color: #d63384;
+            font-weight: 600;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .hearts {
+            display: none;
+            font-size: 3em;
+            animation: heartRain 3s ease-in-out;
+        }
+
+        @keyframes heartRain {
+            0% { transform: translateY(-100px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(0); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 30px;
+            }
+            
+            .container {
+                padding: 35px 20px;
+                border-radius: 25px;
+                min-height: 350px;
+            }
+            
+            button {
+                font-size: 1.1em;
+                padding: 14px 35px;
+            }
+
+            .message {
+                font-size: 1.3em;
+            }
+
+            .hearts {
+                font-size: 2.5em;
+            }
+        }
+
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 1.6em;
+            }
+
+            button {
+                font-size: 1em;
+                padding: 12px 30px;
+            }
+
+            .container {
+                padding: 30px 15px;
+            }
+        }
+
+        /* Optimización para pantallas táctiles */
+        @media (hover: none) and (pointer: coarse) {
+            button {
+                min-height: 48px;
+                min-width: 120px;
+            }
+
+            #btnNo {
+                touch-action: none;
+            }
+        }
+
+        .loading {
+            display: none;
+            margin-top: 20px;
+            color: #d63384;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #d63384;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Corazones decorativos -->
+    <div class="heart-bg" style="top: 10%; left: 10%;">💕</div>
+    <div class="heart-bg" style="top: 20%; right: 15%;">💖</div>
+    <div class="heart-bg" style="bottom: 15%; left: 20%;">💗</div>
+    <div class="heart-bg" style="bottom: 25%; right: 10%;">💝</div>
+    <div class="heart-bg" style="top: 50%; left: 5%;">💞</div>
+    <div class="heart-bg" style="top: 60%; right: 8%;">💓</div>
+
+    <div class="container">
+        <h1>💖 ¿Quieres ser mi novia? 💖</h1>
+        
+        <div class="buttons">
+            <button id="btnYes">Sí 💕</button>
+            <button id="btnNo">No</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Enviando notificación...</p>
+        </div>
+
+        <div class="success-message" id="successMsg">
+            ✅ Notificación enviada correctamente
+        </div>
+
+        <div class="error-message" id="errorMsg">
+            ⚠️ No se pudo enviar el email, pero tu respuesta fue registrada 💕
+        </div>
+
+        <div class="message" id="message">
+            <div class="hearts">💖💕💗💝💞💓</div>
+            <p>¡Dijo que sí! 🎉</p>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // CONFIGURACIÓN DE EMAIL
+        // ========================================
+        // Cambia estos valores por los tuyos:
+        
+        const CONFIG = {
+            toEmail: 'edwinstivenordonezcalvo@gmail.com',        // El email donde recibirás la notificación
+            fromName: 'aceptooooooooo',   // Nombre del remitente
+            subject: '💖 ¡Alguien aceptó tu propuesta!',
+            message: '💘 ¡Buenas noticias! La persona que recibió el enlace aceptó ser tu novia 💖'
+        };
+
+        // ========================================
+        // CÓDIGO DE LA PÁGINA
+        // ========================================
+
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const message = document.getElementById('message');
+        const loading = document.getElementById('loading');
+        const successMsg = document.getElementById('successMsg');
+        const errorMsg = document.getElementById('errorMsg');
+        const container = document.querySelector('.container');
+
+        // Función para mover el botón "No" a posición aleatoria
+        function moveButton() {
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+            
+            // Márgenes de seguridad más grandes en móviles
+            const isMobile = window.innerWidth <= 600;
+            const margin = isMobile ? 60 : 40;
+            
+            // Calcular posiciones aleatorias dentro del contenedor
+            const maxX = Math.max(0, containerRect.width - btnRect.width - margin);
+            const maxY = Math.max(0, containerRect.height - btnRect.height - margin);
+            
+            const randomX = Math.random() * maxX + (margin / 2);
+            const randomY = Math.random() * maxY + (margin / 2);
+            
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+        }
+
+        // Inicializar posición del botón "No"
+        moveButton();
+
+        // Eventos para mover el botón "No" - optimizado para móviles
+        btnNo.addEventListener('mouseenter', moveButton);
+        
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        }, { passive: false });
+
+        btnNo.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        // Detectar cuando el dedo se acerca al botón (para móviles)
+        let touchTimeout;
+        document.addEventListener('touchmove', (e) => {
+            if (btnNo.style.position === 'absolute') {
+                const touch = e.touches[0];
+                const btnRect = btnNo.getBoundingClientRect();
+                
+                // Si el dedo está cerca del botón, moverlo
+                const distance = Math.sqrt(
+                    Math.pow(touch.clientX - (btnRect.left + btnRect.width / 2), 2) +
+                    Math.pow(touch.clientY - (btnRect.top + btnRect.height / 2), 2)
+                );
+                
+                if (distance < 100) {
+                    clearTimeout(touchTimeout);
+                    touchTimeout = setTimeout(moveButton, 50);
+                }
+            }
+        }, { passive: true });
+
+        // Función para enviar notificación por Email usando EmailJS
+        async function sendEmailNotification() {
+            try {
+                loading.style.display = 'block';
+                
+                // Preparar datos del email
+                const emailData = {
+                    to_email: CONFIG.toEmail,
+                    from_name: CONFIG.fromName,
+                    subject: CONFIG.subject,
+                    message: CONFIG.message,
+                    reply_to: CONFIG.toEmail
+                };
+
+                // Usar FormSubmit.co - servicio gratuito de envío de emails
+                const formData = new FormData();
+                formData.append('email', CONFIG.toEmail);
+                formData.append('subject', CONFIG.subject);
+                formData.append('message', CONFIG.message);
+                formData.append('_captcha', 'false'); // Desactivar captcha
+
+                const response = await fetch(`https://formsubmit.co/ajax/${CONFIG.toEmail}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success === 'true' || response.ok) {
+                    successMsg.style.display = 'block';
+                    console.log('Email enviado exitosamente');
+                } else {
+                    throw new Error('Error en el envío');
+                }
+                
+            } catch (error) {
+                console.error('Error al enviar email:', error);
+                errorMsg.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Evento del botón "Sí"
+        btnYes.addEventListener('click', async () => {
+            // Ocultar botones
+            document.querySelector('.buttons').style.display = 'none';
+            
+            // Mostrar mensaje
+            message.style.display = 'block';
+            document.querySelector('.hearts').style.display = 'block';
+            
+            // Enviar notificación por email
+            await sendEmailNotification();
+            
+            // Crear efecto de confeti con corazones
+            createHeartConfetti();
+        });
+
+        // Función para crear confeti de corazones
+        function createHeartConfetti() {
+            const hearts = ['💖', '💕', '💗', '💝', '💞', '💓'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.position = 'fixed';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = '-50px';
+                    heart.style.fontSize = Math.random() * 30 + 20 + 'px';
+                    heart.style.opacity = '1';
+                    heart.style.transition = 'all 3s ease-in';
+                    heart.style.zIndex = '1000';
+                    
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.style.top = '100vh';
+                        heart.style.opacity = '0';
+                    }, 100);
+                    
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 3100);
+                }, i * 100);
+            }
+        }
+
+        // Ajustar posición del botón "No" cuando se redimensiona la ventana
+        window.addEventListener('resize', () => {
+            if (btnNo.style.position === 'absolute') {
+                moveButton();
+            }
+        });
+    </script>
+</body>
+</html>
